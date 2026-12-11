@@ -6,9 +6,9 @@ const id=window.CHAT_TOPICS[topicId]?topicId:'report';
 const vocab=topic.vocab,dialogue=topic.dialogue,store=window.CET6_CHAT_PROGRESS;
 const $=id=>document.getElementById(id);
 const old=store.read()[id];
-let state=old?.inProgress?old:{step:0,shown:0,recallIndex:0,seen:[],matched:[],grades:{},completedAt:old?.completedAt||null,inProgress:true};
-state.lastOpenedAt=Date.now();
-state.inProgress=true;
+const completedView=Boolean(old?.completedAt&&!old?.inProgress&&old.step===4);
+let state=old?.inProgress||completedView?old:{step:0,shown:0,recallIndex:0,seen:[],matched:[],grades:{},completedAt:old?.completedAt||null,inProgress:true};
+if(!completedView){state.lastOpenedAt=Date.now();state.inProgress=true;}
 $('topicTitle').textContent=topic.title;
 $('topicIcon').textContent=topic.icon;
 $('chatName').textContent=topic.name;
@@ -35,7 +35,13 @@ function updateChatEnd(){const done=state.shown>=dialogue.length;$('nextMessage'
 function nextMessage(){if(state.shown>=dialogue.length)return;const row=appendMessage(state.shown);state.shown++;state.step=0;state.inProgress=true;state.lastOpenedAt=Date.now();updateChatEnd();save();row.scrollIntoView({block:'nearest',behavior:'smooth'});}
 function renderLookup(){const list=$('lookupList');list.replaceChildren();for(const v of vocab){const item=document.createElement('details');item.className='lookup-item';const summary=document.createElement('summary');summary.textContent=v.word;const meaning=document.createElement('p');meaning.textContent=`${v.pos} · ${v.zh}`;const natural=document.createElement('p');natural.className='natural';natural.textContent=v.english;item.append(summary,meaning,natural);list.append(item);}}
 function renderRecall(){if(state.recallIndex>=vocab.length){state.step=3;save();renderMatch();showStep(3);return;}const v=vocab[state.recallIndex];$('recallProgress').textContent=`${state.recallIndex+1} / ${vocab.length}`;$('recallWord').textContent=v.word;$('recallAnswer').textContent=`${v.pos} · ${v.zh}`;$('recallAnswer').classList.add('hidden');$('recallChoices').classList.add('hidden');$('reveal').classList.remove('hidden');}
-function finish(){state.step=4;state.inProgress=false;state.completedAt=Date.now();state.lastOpenedAt=state.completedAt;save();$('finish').classList.remove('hidden');const grades=Object.values(state.grades);const forgot=grades.filter(x=>x==='forgot').length,hesitant=grades.filter(x=>x==='hesitated').length;$('finishStats').textContent=`回忆阶段：${vocab.length-forgot-hesitant} 个想起来了，${hesitant} 个犹豫，${forgot} 个没想起来。`;}
+function showCompleted(){
+  $('finishTitle').textContent='上次完成结果';
+  $('finish').classList.remove('hidden');
+  const grades=Object.values(state.grades),forgot=grades.filter(x=>x==='forgot').length,hesitant=grades.filter(x=>x==='hesitated').length;
+  $('finishStats').textContent=`回忆阶段：${vocab.length-forgot-hesitant} 个想起来了，${hesitant} 个犹豫，${forgot} 个没想起来。`;
+}
+function finish(){state.step=4;state.inProgress=false;state.completedAt=Date.now();state.lastOpenedAt=state.completedAt;save();showCompleted();$('finishTitle').textContent='这一关完成了';}
 function renderMatch(){
   const left=$('englishList'),right=$('chineseList');left.replaceChildren();right.replaceChildren();
   for(const [index,v] of vocab.entries()){
@@ -46,7 +52,7 @@ function renderMatch(){
     const b=document.createElement('button');b.type='button';b.textContent=vocab[index].zh;b.dataset.index=index;if(state.matched.includes(index))b.classList.add('done');
     b.addEventListener('click',()=>{if(selected===null){$('matchStatus').textContent='请先选左侧英文。';return;}if(selected!==index){$('matchStatus').textContent='还不对，再试一次。';return;}state.matched.push(index);left.querySelector(`[data-index="${index}"]`).classList.add('done');b.classList.add('done');left.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));selected=null;$('matchStatus').textContent=`配对成功 · ${state.matched.length} / ${vocab.length}`;if(state.matched.length===vocab.length)finish();else save();});right.append(b);
   }
-  if(state.step===4)finish();
+  if(state.step===4)showCompleted();
 }
 let selected=null;
 $('nextMessage').addEventListener('click',nextMessage);
@@ -60,5 +66,5 @@ updateSeen();updateChatEnd();
 if(state.step===0){showStep(0);if(!state.shown)nextMessage();else save();}
 else if(state.step===1){renderLookup();showStep(1);save();}
 else if(state.step===2){renderRecall();showStep(2);save();}
-else{renderMatch();showStep(3);save();}
+else{renderMatch();showStep(3);if(!completedView)save();}
 }

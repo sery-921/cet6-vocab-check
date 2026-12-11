@@ -20,7 +20,27 @@ const topicInfo={
   library:{description:'阅览室施工前，图书馆要安排临时安静座位。'},
   poetry:{description:'朗读会的译文既要传达原意，也得读起来顺畅。'},
   pantry:{description:'志愿者分配物资、核对凭证，并准备干净的储物空间。'},
-  photography:{description:'截稿前比较两张照片，确定主体、质感和图片说明。'}
+  photography:{description:'截稿前比较两张照片，确定主体、质感和图片说明。'},
+  basketball:{description:'决赛前复盘失误，商量怎样稳住防守。'},
+  coast:{description:'沿海考察出发前，三位同学一起理清路线。'},
+  sleep:{description:'早课犯困的室友讨论作息，准备早点休息。'},
+  manners:{description:'接待活动结束后，志愿者反思一句玩笑的影响。'},
+  shelter:{description:'救助站接收走失小狗，先安置，再请兽医检查。'},
+  mocktrial:{description:'模拟法庭围绕受损画作，练习陈述诉求与证据。'},
+  storm:{description:'风暴过后，志愿者按街区核对受损与安置信息。'},
+  language:{description:'编辑新生手册，把缩写和行话改得更清楚。'},
+  historywalk:{description:'老城导览对照史料，分清传说和有记录的历史。'},
+  shop:{description:'合伙人核算成本、营业额和扩张方案。'},
+  survey:{description:'用问卷数据检验想法，也讨论相关与因果的区别。'},
+  dorm:{description:'室友打包搬家，并向宿管报修旧房间的水管。'},
+  workshop:{description:'工坊新人熟悉安全要求、分工和第一项任务。'},
+  train:{description:'列车延误后，带队同学重新安排研学行程。'},
+  restoration:{description:'布展前核对旧画、瓷器和金属支架的保存状况。'},
+  speech:{description:'嘉宾迟到，主持组临时准备一段简短发言。'},
+  bridge:{description:'结构模型晃动，实验组检查连接、支撑和载荷。'},
+  energy:{description:'记录教室温度、通风和用电问题，整理节能提案。'},
+  oralhistory:{description:'志愿者采访老教师，区分个人回忆与地方传说。'},
+  diplomacy:{description:'课堂模拟双边与多边谈判，商定协议条款。'}
 };
 const demo=new URLSearchParams(location.search).has('demo');
 const records=demo?{
@@ -31,8 +51,10 @@ if(demo){document.getElementById('demoToggle').textContent='返回我的真实�
 const groups={continue:[],unplayed:[],completed:[]};
 for(const [id,topic] of Object.entries(window.CHAT_TOPICS)){
   const record=records[id];
-  const group=record?.inProgress?'continue':record?.completedAt?'completed':'unplayed';
-  groups[group].push({id,topic,record});
+  const entry={id,topic,record};
+  if(record?.inProgress)groups.continue.push(entry);
+  if(record?.completedAt)groups.completed.push(entry);
+  if(!record?.inProgress&&!record?.completedAt)groups.unplayed.push(entry);
 }
 groups.continue.sort((a,b)=>(b.record?.lastOpenedAt||0)-(a.record?.lastOpenedAt||0));
 groups.completed.sort((a,b)=>(b.record?.lastOpenedAt||0)-(a.record?.lastOpenedAt||0));
@@ -41,18 +63,19 @@ function formatTime(timestamp){return timestamp?new Date(timestamp).toLocaleStri
 function makeCard({id,topic,record},index,group){
   const card=document.createElement(demo?'div':'a');card.className='topic-card';if(!demo)card.href=`./index.html?topic=${encodeURIComponent(id)}`;
   card.append(line('span',topic.icon,'topic-icon'));
-  const state=group==='continue'?'进行中':group==='completed'?'已完成':'未开始';
-  card.append(line('span',state,`topic-state ${group==='continue'?'active':group==='completed'?'done':''}`));
+  const active=Boolean(record?.inProgress);
+  const state=active?(record?.completedAt?'重练中 · 曾完成':'进行中'):group==='completed'?'已完成':'未开始';
+  card.append(line('span',state,`topic-state ${active?'active':group==='completed'?'done':''}`));
   card.append(line('span',`话题 ${String(index+1).padStart(2,'0')} · ${topic.vocab.length} 个词`,'topic-number'));
   card.append(line('h2',topic.title),line('p',topicInfo[id]?.description||''));
   card.append(line('span',topic.vocab.slice(0,4).map(x=>x.word).join(' · ')+'…','topic-words'));
-  if(group==='continue'){
+  if(active){
     const stepName=['聊天','词汇速查','英文回忆','中英文配对'][record.step]||'聊天';
     card.append(line('span',`上次停在：${stepName}`,'topic-meta'));
   }
   if(record?.lastOpenedAt&&!demo)card.append(line('span',`最近练习：${formatTime(record.lastOpenedAt)}`,'topic-meta'));
-  if(group==='completed'&&Object.values(record.grades).some(x=>x==='forgot'))card.append(line('span','有没想起来的词，可以再练一次','review-hint'));
-  card.append(line('strong',demo?'分类外观示例':group==='continue'?'继续这一关':group==='completed'?'重新练习':'进入聊天关卡'));
+  if(group==='completed'&&!active&&Object.values(record.grades).some(x=>x==='forgot'))card.append(line('span','有没想起来的词，可以再练一次','review-hint'));
+  card.append(line('strong',demo?'分类外观示例':active?'继续这一关':group==='completed'?'查看上次结果':'进入聊天关卡'));
   return card;
 }
 const originalOrder=Object.keys(window.CHAT_TOPICS);
