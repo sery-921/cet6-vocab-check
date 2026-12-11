@@ -20,7 +20,27 @@ const topicInfo={
   library:{description:'阅览室施工前，图书馆要安排临时安静座位。'},
   poetry:{description:'朗读会的译文既要传达原意，也得读起来顺畅。'},
   pantry:{description:'志愿者分配物资、核对凭证，并准备干净的储物空间。'},
-  photography:{description:'截稿前比较两张照片，确定主体、质感和图片说明。'}
+  photography:{description:'截稿前比较两张照片，确定主体、质感和图片说明。'},
+  basketball:{description:'决赛前复盘失误，商量怎样稳住防守。'},
+  coast:{description:'沿海考察出发前，三位同学一起理清路线。'},
+  sleep:{description:'早课犯困的室友讨论作息，准备早点休息。'},
+  manners:{description:'接待活动结束后，志愿者反思一句玩笑的影响。'},
+  shelter:{description:'救助站接收走失小狗，先安置，再请兽医检查。'},
+  mocktrial:{description:'模拟法庭围绕受损画作，练习陈述诉求与证据。'},
+  storm:{description:'风暴过后，志愿者按街区核对受损与安置信息。'},
+  language:{description:'编辑新生手册，把缩写和行话改得更清楚。'},
+  historywalk:{description:'老城导览对照史料，分清传说和有记录的历史。'},
+  shop:{description:'合伙人核算成本、营业额和扩张方案。'},
+  survey:{description:'用问卷数据检验想法，也讨论相关与因果的区别。'},
+  dorm:{description:'室友打包搬家，并向宿管报修旧房间的水管。'},
+  workshop:{description:'工坊新人熟悉安全要求、分工和第一项任务。'},
+  train:{description:'列车延误后，带队同学重新安排研学行程。'},
+  restoration:{description:'布展前核对旧画、瓷器和金属支架的保存状况。'},
+  speech:{description:'嘉宾迟到，主持组临时准备一段简短发言。'},
+  bridge:{description:'结构模型晃动，实验组检查连接、支撑和载荷。'},
+  energy:{description:'记录教室温度、通风和用电问题，整理节能提案。'},
+  oralhistory:{description:'志愿者采访老教师，区分个人回忆与地方传说。'},
+  diplomacy:{description:'课堂模拟双边与多边谈判，商定协议条款。'}
 };
 const demo=new URLSearchParams(location.search).has('demo');
 const records=demo?{
